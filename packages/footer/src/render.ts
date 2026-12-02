@@ -45,22 +45,23 @@ export function renderFooter(
 		s: string,
 	) => theme.fg(role, s.replace(/[\r\n\t]/g, " "));
 
-	const clip = (s: string, n = width) => truncateToWidth(s, Math.max(0, n), "");
+	const clip = (s: string, n = width, ellipsis = color("muted", "...")) =>
+		truncateToWidth(s, Math.max(0, n), ellipsis);
 
 	const cwd = abbreviateHome(view.cwd, view.home);
 	const branch = view.branch;
 	const name = view.sessionName;
 	const first =
-		color("accent", `📁 ${cwd}`) +
-		(branch ? color("success", ` (🌿 ${branch})`) : "") +
-		(name ? color("muted", ` • 🏷️ ${name}`) : "");
+		color("accent", cwd) +
+		(branch ? color("success", ` (${branch})`) : "") +
+		(name ? color("muted", ` • ${name}`) : "");
 
 	const left = clip(usageText(view, color));
-	let right = color("accent", `🤖 ${view.model?.id || "no-model"}`);
+	let right = color("accent", view.model?.id || "no-model");
 	if (view.model?.reasoning)
 		right += color(
 			"muted",
-			` • 🧠 ${view.thinkingLevel === "off" ? "thinking off" : view.thinkingLevel}`,
+			` • ${view.thinkingLevel === "off" ? "thinking off" : view.thinkingLevel}`,
 		);
 	const provider =
 		view.model && view.providerCount > 1
@@ -68,7 +69,7 @@ export function renderFooter(
 			: "";
 	if (visibleWidth(left) + 2 + visibleWidth(provider + right) <= width)
 		right = provider + right;
-	right = clip(right, width - visibleWidth(left) - 2);
+	right = clip(right, width - visibleWidth(left) - 2, "");
 	const rows = [
 		clip(first),
 		left +
@@ -101,7 +102,7 @@ function usageText(view: FooterView, color: Color): string {
 		if (value) parts.push(color("text", `${label}${formatTokens(value)}`));
 	if ((totals.cacheRead || totals.cacheWrite) && hit !== undefined)
 		parts.push(color("text", `CH${hit.toFixed(1)}%`));
-	if (totals.cost) parts.push(color("text", `💰 $${totals.cost.toFixed(3)}`));
+	if (totals.cost) parts.push(color("text", `$${totals.cost.toFixed(3)}`));
 	const percent = view.contextPercent;
 	parts.push(
 		color(
@@ -110,7 +111,7 @@ function usageText(view: FooterView, color: Color): string {
 				: percent != null && percent > 70
 					? "warning"
 					: "text",
-			`📊 ${percent == null ? "?" : `${percent.toFixed(1)}%`}/${formatTokens(view.contextWindow)}`,
+			`${percent == null ? "?" : `${percent.toFixed(1)}%`}/${formatTokens(view.contextWindow)}`,
 		),
 	);
 	return parts.join(" ");
