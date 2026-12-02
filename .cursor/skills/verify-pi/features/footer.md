@@ -26,6 +26,6 @@ Preconditions:
 
 ## Gotchas
 
-- Branch icon appears when cwd is a git work tree (`--cwd /workspace`); disposable `/tmp` workdirs may omit the branch.
+- Branch name appears when cwd is a git work tree (`--cwd /workspace`); disposable `/tmp` workdirs may omit the branch.
 - Context shows `?` and model `unknown` without provider auth — that is expected offline.
 - Emoji rendering depends on the terminal; assert on the ASCII fragments (`style:`, `⊙`) when glyphs are unreliable.

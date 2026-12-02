@@ -132,10 +132,20 @@ it("preserves separators, all usage sources and sorted ANSI statuses", () => {
 	harnessState.start();
 	const rows = harnessState.render(250);
 
-	expect(rows[0]).toContain(" (🌿 task/footer) • 🏷️ Footer session");
-	expect(rows[1]).toContain("↑500 ↓100 R1.5k CH75.0% 💰 $0.050");
-	expect(rows[1]).toContain("(example) 🤖 gpt-example • 🧠 high");
+	expect(rows[0]).toContain(" (task/footer) • Footer session");
+	expect(rows[1]).toContain("↑500 ↓100 R1.5k CH75.0% $0.050");
+	expect(rows[1]).toContain("(example) gpt-example • high");
 	expect(rows[2]).toBe("first line value \u001b[32m📝 status\u001b[0m");
+});
+
+it("marks truncated rows with an ellipsis like the default footer", () => {
+	const harnessState = harness();
+
+	harnessState.start();
+	const rows = harnessState.render(20);
+
+	expect(rows[0]).toContain("...");
+	expect(rows[2]).toContain("...");
 });
 
 it("refreshes the branch after a notification", () => {
@@ -214,7 +224,7 @@ it.each([
 
 	expect(harnessState.fg).toHaveBeenCalledWith(
 		role,
-		expect.stringContaining("📊"),
+		expect.stringContaining("/500k"),
 	);
 });
 
